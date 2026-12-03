@@ -499,7 +499,15 @@
     { "source": "/tutorials/product-list-cms-pim/3-ingest-data", "destination": "/enterspeed/tutorials/product-list-cms-pim/3-ingest-data" },
     { "source": "/tutorials/product-list-cms-pim/4-create-schemas", "destination": "/enterspeed/tutorials/product-list-cms-pim/4-create-schemas" },
     { "source": "/tutorials/product-list-cms-pim/5-wrap-up", "destination": "/enterspeed/tutorials/product-list-cms-pim/5-wrap-up" },
-    { "source": "/api", "destination": "/enterspeed/api/overview" }
+    { "source": "/api", "destination": "/enterspeed/api/overview" },
+    { "source": "/reference/js/intro", "destination": "/enterspeed/reference/js/intro" },
+    { "source": "/reference/js/actions", "destination": "/enterspeed/reference/js/full-schema/actions" },
+    { "source": "/reference/path-selector", "destination": "/enterspeed/reference/json/path-selector" },
+    { "source": "/integrations/umbraco/umbraco-v10/getting-started", "destination": "/enterspeed/integrations/umbraco/getting-started" },
+    { "source": "/tutorials/creating-a-simple-site/ingesting-data", "destination": "/enterspeed/tutorials/creating-a-simple-site/2-ingesting-data" },
+    { "source": "/enterspeed/tutorials/umbraco-nextjs/fetching-data-in-nextjs", "destination": "/enterspeed/tutorials/umbraco-nextjs/4-fetching-data-in-nextjs" },
+    { "source": "/enterspeed/tutorials/multilevel-navigation/getting-started", "destination": "/enterspeed/tutorials/multilevel-navigation/1-getting-started" },
+    { "source": "/enterspeed/tutorials/product-list-cms-pim/getting-started", "destination": "/enterspeed/tutorials/product-list-cms-pim/1-getting-started" }
   ],
   "logo": {
     "light": "/images/Enterspeed_Logo_RGB_Black.svg",
