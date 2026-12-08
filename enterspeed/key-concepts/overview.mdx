@@ -28,7 +28,7 @@ Go to [data sources](https://app.enterspeed.com/settings/data-sources) and creat
 
 You should now have an API key available for you. The data source API key is a unique key used for both authentication when pushing data and also as an id for the data source that you will be pushing source entities to.
 
-Read more about data sources and how to manage them [here](/docs/getting-started/data-sources.md).
+Read more about data sources and how to manage them [here](/enterspeed/getting-started/data-sources).
 
 ### Preparing your system
 
@@ -150,7 +150,7 @@ In short, the view is the response when calling the Delivery API.
 ## Delivering data
 
 Your data has now been ingested as source entities and transformed using schemas.
-An example of calling the delivery API can be found [here](/enterspeed/tutorials/umbraco-nextjs/fetching-data-in-nextjs).
+An example of calling the delivery API can be found [here](/enterspeed/tutorials/umbraco-nextjs/4-fetching-data-in-nextjs).
 
 ```js title="JavaScript example of calling the delivery API"
 const call = async (query, preview) => {
@@ -181,7 +181,7 @@ export const getByUrl = async (url, preview) => {
 ### Environment clients
 
 You need to set up an environment client.
-Navigate to Environment clients under Settings -> Environment settings and click the Create button. Give your environment client a name (e.g. My My Client Application) and select one of the environments that you have created. Afterward, click on the Create button.
+Navigate to Environment clients under Settings -> Environment settings and click the Create button. Give your environment client a name (e.g. My Client Application) and select one of the environments that you have created. Afterward, click on the Create button.
 
 A Delivery API key has now been created. Copy and save it for use in your client application.
 
