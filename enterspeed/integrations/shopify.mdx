@@ -52,7 +52,7 @@ When products are deleted in Enterspeed the Shopify Destination will archive the
 
 In order to send data to Shopify the structure of the object you are mapping in the `properties` function must match with the corresponding Shopify model.
 
-To help you bulding the right model, Enterspeed can provide you with IntelliSense. Simply just change the type in the top of the schema from `/** @type {Enterspeed.FullSchema} */` to one of the following:
+To help you build the right model, Enterspeed can provide you with IntelliSense. Simply just change the type in the top of the schema from `/** @type {Enterspeed.FullSchema} */` to one of the following:
 
 - `/** @type {Enterspeed.Destinations.Shopify.Schemas.Product} */`
 
@@ -100,10 +100,10 @@ as it provides IntelliSense to map the complex models.
 
 ## What's supported
 
-The integration curerntly only supports the following types: `product` (with variants, prices, translations and so on). The type needs to be defined in the `shopifyEntityType` property in the destination options.
+The integration currently only supports the following types: `product` (with variants, prices, translations and so on). The type needs to be defined in the `shopifyEntityType` property in the destination options.
 
 ### Meta field types
 Meta fields are created as unstructured fields without a definition - see [Shopify documentation](https://shopify.dev/docs/apps/build/custom-data#unstructured-metafields).
 You can change the meta fields to structured fields either before or after products are ingested by creating a definition. Note the definition type must match what ever type is mapped in the Enterspeed schema.
 
-Keep in mind that changeing the type in the Enterspeed schema will not change the meta field definition type and the import will fail.
+Keep in mind that changing the type in the Enterspeed schema will not change the meta field definition type and the import will fail.

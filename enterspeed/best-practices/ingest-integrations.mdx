@@ -49,7 +49,7 @@ Secondly, Enterspeed has a feature to only reprocess views if the source entitie
 If you don't get delete events from your backend system so you can delete source entities right away, you should keep a list of previous ingested source entities, so you can compare which source entities you need to delete in the next run.
 
 ### Don't duplicate information on multiple source entity types
-When you ingest data to Enterspeed, you should avoid ducplicated information across source entity types. E.g. if you have a product source entity and a price source entity, the sales price should not be ingested as property on both of them. 
+When you ingest data to Enterspeed, you should avoid duplicated information across source entity types. E.g. if you have a product source entity and a price source entity, the sales price should not be ingested as property on both of them. 
 
 If you have duplicated data, you need to ingest both source entities every time the sales price changes and then Enterspeed needs to process extra views. 
 
