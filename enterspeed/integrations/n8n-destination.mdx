@@ -1,0 +1,141 @@
+---
+title: n8n destination
+sidebarTitle: n8n
+description: Send generated views to an n8n workflow through its webhook, so a workflow starts each time a view changes.
+---
+
+The Enterspeed n8n integration uses [destinations](/enterspeed/reference/js/full-schema/actions#destination) to send data from views directly to a webhook in an n8n workflow. Each time a view is generated or updated, the workflow starts with the full view as input. This means that you can decide on schema level which views you want to send to n8n.
+
+You will only have to set the destination field on the entity schema you want to send to n8n. All schema references are automatically resolved so you don't have to set it on all referenced schemas.
+
+It's possible to configure multiple n8n destinations if you need to send different types of data to different workflows.
+
+## When to use it instead of the Webhook destination
+
+You can also point the [Webhook destination](/enterspeed/integrations/webhooks) at an n8n workflow. Choose the n8n destination when:
+
+- **You want the view itself.** The request holds the full view, so the workflow doesn't have to call the Delivery API. That is one less step to set up in n8n.
+- **You want the connection checked when you save it.** Enterspeed checks every setting before it saves the connection, for example that the webhook URL starts with `http://` or `https://`.
+- **You want the API key kept secret.** The API key is write-only. After you save the connection, Enterspeed never shows it again.
+
+Use the Webhook destination when the workflow must react to deleted views. The n8n destination doesn't send deletes.
+
+<Info>
+This page covers sending views **from** Enterspeed **to** n8n. To call Enterspeed from inside a workflow (ingest, Delivery API, Query API), use the [Enterspeed n8n node](/enterspeed/integrations/n8n).
+</Info>
+
+## How it works
+
+1. A schema with the destination generates or updates a view.
+2. The destination fetches the view from the Delivery API, using the environment client you configured.
+3. It sends the view to your n8n webhook as a `POST` request. View references are already resolved by the Delivery API.
+
+When a view is deleted, nothing is sent to n8n.
+
+## Configuration
+
+The destination is configured per Enterspeed environment. In order to set up the n8n configuration you need the following:
+
+| Setting            | Required | Description |
+| ------------------ | -------- | ----------- |
+| Environment client | Yes      | The environment client used to fetch the view from the Delivery API. |
+| Webhook URL        | Yes      | The full production URL of the n8n webhook, for example `https://acme.app.n8n.cloud/webhook/my-path` (n8n cloud) or `https://n8n.example.com/webhook/my-path` (self-hosted). |
+| API key            | Yes      | A key you choose. It is sent as the `X-Api-Key` header on every request, so your workflow can check that the request comes from Enterspeed. |
+
+You select the environment client from the ones in your tenant. You never paste or see its API key. Enterspeed looks up the key when you save the connection.
+
+## Set up the workflow in n8n
+
+1. Add a **Webhook** node as the trigger of your workflow, and set the HTTP method to `POST`.
+2. Set **Authentication** to **Header Auth**. Create a credential with the name `X-Api-Key` and the same value as the API key in the Enterspeed connection.
+3. Set **Respond** to **Immediately**. Enterspeed waits at most 10 seconds for an answer and retries when it gets none. If n8n answers only when the workflow finishes, a slow workflow can run more than once for the same view.
+4. Copy the **Production URL** of the node into the Webhook URL setting in Enterspeed.
+5. Activate the workflow. n8n only answers on the production URL (`/webhook/`) while the workflow is active. The test URL (`/webhook-test/`) only answers while you listen for a test event in the editor.
+
+## Request
+
+The request to your n8n webhook is made with the following configuration.
+
+| Setting     | Value       | Description |
+| ----------- | ----------- | ----------- |
+| Retry count | 2           | How many times the destination retries a failed request, with 7 seconds between attempts |
+| Timeout     | 10          | The request timeout in seconds |
+| HTTP method | POST        | The request is made as a POST |
+| Headers     | `X-Api-Key`<br /><br />`X-Enterspeed-System` | X-Api-Key holds the API key from the connection, so the workflow can validate that the request is actually coming from Enterspeed<br /><br />X-Enterspeed-System holds the name and version of the destination, for example `n8n/1.0.0.0` |
+
+### Payload
+
+The request sends the following data. Unlike the [webhook destination](/enterspeed/integrations/webhooks), the payload holds the full view, so the workflow doesn't need to call the Delivery API.
+
+```json
+{
+  "Id": "gid://Environment/2052b78d-6c34-4f11-bea5-296cf2d26968/Source/053b598b-c3d1-46fb-91e3-53115169cdb2/Entity/1234/View/product", // the Enterspeed view id
+  "OriginId": "1234", // the origin id of the entity
+  "Type": "product", // mapping schema alias
+  "Action": "Deploy", // always Deploy, deleted views are not sent
+  "View": { // the generated view, with references resolved
+    "url": "https://www.example.com/products/1234",
+    "title": "Product title",
+    "content": "Product text"
+  }
+}
+```
+
+### Response
+
+| n8n answers | Result |
+| ----------- | ------ |
+| A `2xx` status code | The view is delivered. |
+| `400`, `401`, `403`, `404` or `409` | The delivery fails and is not retried. These usually mean a wrong API key, or a workflow that is inactive or deleted. |
+| Any other status code, a timeout or a connection error | The request is retried. |
+
+Failed deliveries show in the tenant log with the status code, the request URL and the first part of the response body.
+
+## Example of usage
+
+<Tabs>
+<Tab title="JavaScript">
+
+```js title="Content schema with n8n destination"
+/** @type {Enterspeed.FullSchema} */
+export default {
+  triggers: function(context) {
+    context.triggers('cms', ['content']);
+  },
+  actions: function (sourceEntity, context) {
+    context.destination('n8n');
+  },
+  properties: function ({properties: p, url}, context) {
+    return {
+      url: url,
+      title: p.title,
+      content: p.text
+    }
+  }
+}
+```
+
+</Tab>
+
+<Tab title="JSON">
+
+```json title="Content schema with n8n destination"
+{
+  "triggers": {
+    "cms": ["content"]
+  },
+  "destinations": [
+    {
+      "alias": "n8n"
+    }
+  ],
+  "properties": {
+    "url": "{url}",
+    "title": "{p.title}",
+    "content": "{p.text}"
+  }
+}
+```
+
+</Tab>
+</Tabs>
