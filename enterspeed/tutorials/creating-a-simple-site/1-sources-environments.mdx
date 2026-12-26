@@ -1,61 +1,66 @@
 ---
 title: 1. Sources & environments
+description: Create the data source, domain and environment client the demo site needs.
 ---
 
-# Sources & Environments in Enterspeed
+# Sources & environments in Enterspeed
 
-Start by logging into Enterspeed: [https://app.enterspeed.com](https://app.enterspeed.com)
+Start by logging in to Enterspeed: [https://app.enterspeed.com](https://app.enterspeed.com)
 
-In this step, we're going to:
+In this step, you:
 
-1. Create sources
-2. Create and configure domains
-3. Create environment clients
+1. Create a data source
+2. Create and configure a domain
+3. Create an environment client
 
-## Creating sources
+## Creating a data source
 
-Go to **Data sources** under _Settings_ and click the **Create group** button. This will open a modal that allows you to create a new source group. A source group can have multiple data sources attached, which each have its own unique API key.
-
-<Info>
-We will be using [Postman](https://www.postman.com/) to ingest data into Enterspeed, which we will cover in the next step. Feel free to use an alternative like [Insomnia](https://insomnia.rest/), etc.
-</Info>
-
-Give your source a name (e.g. _Postman_) and select a type (e.g. _Tool_). Afterward, add a data source by giving it a name (e.g. _Postman development_) and select an environment (e.g. _Production_), then click the **Add** button. Lastly, click on the **Create** button.
-
-![Create source Enterspeed](/images/docs/examples/create-source-group-postman.png)
-
-An API key is now generated. Save the API key for now (e.g., in a Notepad document) – you'll need it in the next step. Don't worry, you can always access the key again under **Data sources**.
-
-## Creating and configuring domains
-
-Go to **Domains** under _Settings -> Environment settings_ and click the **Create** button. Give your domain a name (e.g. _DomainName.com_) and click on the **Create** button.
-
-![Create domain](/images/docs/examples/create-domain.png)
+Go to **Data sources** under _Settings_ and click **Create group**. A source group can have multiple data sources, and each data source has its own API key.
 
 <Info>
-**Domains** are used in Enterspeed as a way of filtering your data if you have multiple data sources. You can name it whatever you like, but we recommend using the same name as your domain name for ease of use.
+This tutorial uses [Postman](https://www.postman.com/) to ingest data into Enterspeed, which you do in the next step. You can use another tool, such as cURL or [Insomnia](https://insomnia.rest/), if you prefer.
 </Info>
 
-Afterward, click on the three dots next to the domain name and select **Edit hostnames**. Click **Create new** and insert the URL you're going to use for your new project.
+Name your source group _Postman_ and select a type (e.g. _Tool_). Check that its alias is `postman`, as the schemas in step 3 refer to the source group by its alias.
 
-![Create hostname](/images/docs/examples/create-hostname-8888.png)
+![Create source group Enterspeed](/images/docs/examples/create-source-group-postman.png)
 
-<Tip>
-If you're working on your project locally, you can insert for instance _localhost:8888_.
+Next, add a data source: give it a name (e.g. _Postman development_), select an environment (e.g. _Development_) and click **Add**. Finally, click **Create**.
 
-If you're working on an environment like Netlify you can insert the site URL for instance *https://my-new-kickass-enterspeed-project.netlify.app*
-</Tip>
+![Create source Enterspeed](/images/docs/examples/create-source-postman.png)
 
-## Creating environment clients
+Enterspeed generates an API key for the data source. Keep it at hand, as you need it in the next step. You can always find the key again under **Data sources**.
 
-Navigate to **Environment clients** under _Settings -> Environment settings_ and click the **Create** button. Give your environment client a name (e.g. _Frontend_) and select the **Environment** you just created. Afterward, click on the **Create** button.
+## Creating and configuring a domain
+
+Go to **Domains** under _Settings -> Environment settings_ and click **Create**. Give your domain a name (e.g. _DomainName.com_) and select **Use relative URL's**. Then click **Create**.
+
+![Create domain](/images/docs/examples/create-domain-relative-urls.png)
+
+<Info>
+Enterspeed uses **domains** to filter your data when you have multiple data sources. You can name a domain whatever you like, but we recommend using your site's domain name.
+</Info>
+
+<Warning>
+The demo data uses relative URLs, such as `/5-key-web-performance-metrics-to-guide-your-seo`. Enterspeed only creates a URL route for a relative URL when the domain has the `root.tld` hostname. Selecting **Use relative URL's** adds this hostname for you. Without it, fetching a post by URL returns nothing.
+
+Select **Use relative URL's** **before** you ingest data and deploy your schemas in the next steps. Read more in [Routing](/enterspeed/key-concepts/routing).
+</Warning>
+
+## Creating an environment client
+
+Go to **Environment clients** under _Settings -> Environment settings_ and click **Create**. Give your environment client a name (e.g. _Frontend_) and select the environment you used for your data source.
+
+Under **API Access Scopes**, select **Delivery API**. The site only uses the Delivery API.
+
+Then click **Create**.
 
 ![Create environment client Enterspeed](/images/docs/examples/create-environment-client-frontend.png)
 
-Also save this API key for now (e.g., in a Notepad document) - we're going to use it in our JavaScript application. Don't worry, you can always access the key again under **Environment clients**.
+Keep this API key at hand too, as the site uses it to fetch data. You can always find the key again under **Environment clients**.
 
-Now, next to your new environment client click on the three dots and select **Edit domains**. Select the domain you just created and click the "**Save changes**" button.
+Next, click the three dots next to your new environment client and select **Edit domains**. Select the domain you just created and click **Save changes**.
 
 ![Environment client Domains](/images/docs/examples/environment-client-domains-frontend.png)
 
-Fantastic, next it's time to ingest some data into Enterspeed.
+Fantastic! Next, it's time to ingest some data into Enterspeed.

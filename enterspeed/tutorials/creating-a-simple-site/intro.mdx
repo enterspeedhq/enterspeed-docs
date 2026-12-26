@@ -1,24 +1,43 @@
 ---
 title: Intro
+description: Build a simple blog with Enterspeed and plain JavaScript, with no framework, no dependencies and no build step.
 ---
 
 # Creating a simple site with Enterspeed & Vanilla JS
 
-In this tutorial, we're going to see how we can set up a simple site using Enterspeed and (vanilla) JavaScript. We've made a [demo website](https://enterspeed-vanilla-js.netlify.app/), which has a list of blog posts.
+In this tutorial, you build a simple blog with Enterspeed and plain (vanilla) JavaScript. The site has a list of blog posts and a page for each post. See the finished result in the [live demo](https://enterspeed-demos-vanilla-js.vercel.app/).
+
+The demo is plain HTML, CSS and native ES modules. There's nothing to install and no build step: you serve the folder with any static web server.
+
+You can [clone the demo from GitHub](https://github.com/enterspeedhq/enterspeed-demos/tree/master/vanilla-js) and follow along, or build your own site from scratch.
 
 <Warning>
-The demo website is made as a simple SPA (Single Page Application) that renders everything client-side. Internal links only work by "clicking on them" and not by visiting the URL directly (this also includes refreshing and using the history back-button).
-
-The demo website is purely for illustration purposes. We recommend using a production-ready framework like Next.js for your actual project.
+The demo renders everything in the browser and is for illustration only. In a real project, call Enterspeed from the server so your API key is never exposed to the browser. Step 4 shows how the demo does this with a small serverless proxy.
 </Warning>
 
-You can choose to [clone the project from Github](https://github.com/enterspeedhq/enterspeed-demos/tree/master/vanilla-js) and build this example site, or you can choose to start from scratch and build your own.
+## What you'll do
 
-**To get started you'll need:**
+<Steps>
+  <Step title="Set up sources and environments">
+    Create a data source, a domain and an environment client in Enterspeed.
+  </Step>
+  <Step title="Ingest data">
+    Send a blog and six blog posts to the Enterspeed Ingest API.
+  </Step>
+  <Step title="Design your APIs">
+    Create two schemas that turn the posts into views you can fetch.
+  </Step>
+  <Step title="Fetch data">
+    Run the site locally, fetch the views from the Delivery API and deploy the site.
+  </Step>
+</Steps>
+
+## What you'll need
 
 - An Enterspeed account ([sign up here](https://app.enterspeed.com/signup))
-- An environment to run the application (this can be done locally).
+- A tool for sending HTTP requests, such as [Postman](https://www.postman.com/) or cURL
+- A static web server to run the site locally, for example `npx serve` (requires [Node.js](https://nodejs.org/))
 
 <Tip>
-If you don't want to run it locally, we suggest using [Netlify](https://www.netlify.com/) or [Vercel](https://vercel.com/) (both have a free tier available).
+To put your site online, you can deploy it to [Vercel](https://vercel.com/), which has a free tier. Step 4 shows you how.
 </Tip>
