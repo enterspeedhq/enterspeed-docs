@@ -1,482 +1,328 @@
 ---
 title: 4. Fetching data
+description: Run the demo site locally, fetch views from the Delivery API with plain JavaScript and deploy the site to Vercel.
 ---
 
-# Fetching data in the frontend
+# Fetching data in the front end
 
-Now it's time to get the data into the frontend. If you wish you can copy the demo project below, or simply follow along.
+Now it's time to get the data into the front end. You can clone the demo project and run it, or build your own as you follow along.
 
 ## Setting up the demo project
 
-<Warning>
-This project uses Netlify functions to securely fetch data from Enterspeed. If you don't wish to use Netlify functions simply move the `enterspeed.js` to another folder and remove the `netlify-cli` dependency.
-</Warning>
+### Cloning the demo
 
-Go to our GitHub-repo ([https://github.com/enterspeedhq/enterspeed-demos/tree/master/vanilla-js](https://github.com/enterspeedhq/enterspeed-demos/tree/master/vanilla-js)) and clone the project.
-
-cd into the **vanilla-js** folder and run:
+The demo lives in the `vanilla-js` folder of our [demos repository](https://github.com/enterspeedhq/enterspeed-demos/tree/master/vanilla-js). To clone only that folder, run:
 
 ```bash
-npm install
-netlify dev
+git clone --depth 1 --filter=blob:none --sparse https://github.com/enterspeedhq/enterspeed-demos
+cd enterspeed-demos
+git sparse-checkout set vanilla-js
+cd vanilla-js
 ```
 
-Create a file called **.env.local** and insert your environment API key generated in the Enterspeed-app under Environments like this:
+There's nothing to install. The site is plain HTML, CSS and native ES modules.
 
-```javascript title=".env.local"
-ENTERSPEED_PRODUCTION_ENVIRONMENT_API_KEY = [YOUR_ENTERSPEED_API_KEY_HERE];
+### Adding your API key
+
+Open `config.js` and paste the environment client API key from step 1 into `ENTERSPEED_ENVIRONMENT_API_KEY`:
+
+```javascript title="config.js"
+export const ENTERSPEED_ENVIRONMENT_API_KEY = "YOUR-ENVIRONMENT-CLIENT-API-KEY";
+export const ENTERSPEED_DELIVERY_API_URL = "https://delivery.enterspeed.com/v2";
 ```
 
 <Danger>
-For a production environment, your API key should be injected on build time or via a serverless function.
+Everything in `config.js` is sent to the browser, so anyone who visits the site can read a key there. Only put a key in `config.js` for local development, and never commit it. When you deploy, leave the key empty and use the server-side proxy described in [Deploying the site](#deploying-the-site).
 </Danger>
 
-## Ways of fetching data
+To stop Git from picking up your local change to `config.js`, run:
 
-Fetching data from Enterspeed can be done in three different ways:
-
-- By using **Handle**
-- By using **URL**
-- By using **ID**
-
-On our demo site, we've used **handle** and **URL**.
-
-**Handle** and **ID** are good ways of fetching data for "non-site-specific data", e.g. the navigation. In this demo, we're using the **handle** method to fetch the blog list.
-
-We're using the **URL** method to fetch all of the individual blog posts.
-
-When the data is fetched you can choose to either generate it client-side, server-side, or at build time. In this demo we're generating it all client-side.
-
-Data can be fetched using the [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch) or a library like [Axios](https://www.npmjs.com/package/axios).
-
-In our demo, we have made a component that fetches the data. You'll find it in the project under "netlify/functions/enterspeed.js". The components look like this:
-
-```javascript title="enterspeed.js"
-require("dotenv").config();
-
-const fetch = (...args) =>
-  import("node-fetch").then(({ default: fetch }) => fetch(...args));
-
-const API_ENDPOINT = "https://delivery.enterspeed.com/v2";
-
-exports.handler = async (event, context) => {
-  try {
-    const response = await fetch(`${API_ENDPOINT}?${event.rawQuery}`, {
-      headers: {
-        "Content-Type": "application/json",
-        "X-Api-key": process.env.ENTERSPEED_PRODUCTION_ENVIRONMENT_API_KEY,
-      },
-    });
-    const data = await response.json();
-    return { statusCode: 200, body: JSON.stringify({ data }) };
-  } catch (error) {
-    console.log(error);
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ error: "Failed fetching data" }),
-    };
-  }
-};
+```bash
+git update-index --skip-worktree config.js
 ```
 
-## Creating the website
+### Running the site locally
+
+Serve the folder with any static web server, for example:
+
+```bash
+npx serve .
+```
+
+Open the URL it prints, for example `http://localhost:3000`. You should see the list of blog posts.
+
+<Note>
+ES modules don't load from `file://`, so opening `index.html` directly in your browser won't work.
+</Note>
+
+If the page says _No API key in config.js_, add your key as described above. If it says _Enterspeed responded with 401_, check that you copied the environment client API key and not the data source API key.
+
+## How the site is built
 
 ![Demo website example](/images/docs/examples/vanilla-js-website.png)
 
-### Setting up the HTML
+The demo is made up of these files:
 
-We start by setting up all the HTML that we need. We're including two libraries:
+| File | What it does |
+| --- | --- |
+| `index.html` | The page shell |
+| `styles.css` | The styling |
+| `config.js` | The API key for local development and the Delivery API URL |
+| `enterspeed.js` | Fetches views from the Enterspeed Delivery API (v2) by handle or URL |
+| `app.js` | Routing and rendering |
+| `api/enterspeed.js` | A serverless proxy that keeps the API key on the server when the site is deployed |
 
-- [Tailwind CSS](https://tailwindcss.com/) to style the page
-- [Navigo](https://github.com/krasimir/navigo) to have a simple JavaScript router
+## Ways of fetching data
 
-```html title="The HTML"
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vanilla JS demo</title>
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+You can fetch data from Enterspeed in three ways:
 
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/navigo/8.11.1/navigo.min.js"
-      referrerpolicy="no-referrer"
-    ></script>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css"
-      referrerpolicy="no-referrer"
-    />
-    <style>
-      article p {
-        padding-bottom: 24px;
-      }
-    </style>
-    <script>
-      // All the JS goes here 🎉
-    </script>
-  </head>
+- By **handle**
+- By **URL**
+- By **ID**
 
-  <body>
-    <div
-      class="px-4 py-5 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8"
-    >
-      <div class="ml-2 text-xl font-bold tracking-wide text-gray-800 uppercase">
-        <a href="/">Enterspeed ♥ Vanilla JS</a>
-      </div>
-    </div>
+The demo uses **handle** and **URL**.
 
-    <div class="bg-gray-200">
-      <div
-        id="main"
-        class="px-4 py-16 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8 lg:py-20"
-      >
-        <div
-          id="posts"
-          class="grid gap-8 lg:grid-cols-3 sm:max-w-sm sm:mx-auto lg:max-w-full"
-        ></div>
-      </div>
-    </div>
+**Handle** and **ID** suit data that isn't tied to a specific page, such as a navigation or a list. The demo fetches the blog list by the `blogList` handle.
 
-    <div
-      class="text-center px-t py-8 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8"
-    >
-      Demo by
-      <a
-        target="_blank"
-        rel="noreferrer noopener"
-        href="https://enterspeed.com"
-        class="hover:text-blue-800"
-      >
-        Enterspeed
-      </a>
-    </div>
-  </body>
-</html>
-```
+**URL** suits pages. The demo fetches each blog post by its URL.
 
-### Initializing the router
+You can render the data in the browser, on the server or at build time. The demo renders everything in the browser with the [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch).
 
-Now that we got the structure in place, let's look at the JavaScript needed. First, let's Initialize our router, which takes one mandatory argument - the root path of our site.
+## Fetching from the Delivery API
 
-```javascript title="Initializing router"
-const router = new Navigo("/");
-```
+`enterspeed.js` holds all the code that talks to Enterspeed:
 
-### Creating the renderHomepage function
+```javascript title="enterspeed.js"
+import {
+  ENTERSPEED_DELIVERY_API_URL,
+  ENTERSPEED_ENVIRONMENT_API_KEY,
+} from "./config.js";
 
-Next, let's create a function that renders our homepage.
+// Fetches from the Enterspeed Delivery API (v2).
+// query is either { handle: "blogList" } or { url: "/my-post" }.
+// With a key in config.js (local development), the browser calls Enterspeed directly.
+// Without one (deployed), it calls the /api/enterspeed proxy, which adds the key on the server.
+const fetchFromEnterspeed = async (query) => {
+  const params = new URLSearchParams(query);
+  const response = ENTERSPEED_ENVIRONMENT_API_KEY
+    ? await fetch(`${ENTERSPEED_DELIVERY_API_URL}?${params}`, {
+        headers: { "X-Api-Key": ENTERSPEED_ENVIRONMENT_API_KEY },
+      })
+    : await fetch(`/api/enterspeed?${params}`);
 
-```javascript title="renderHomePage function"
-const renderHomePage = () => {
-  fetch("/.netlify/functions/enterspeed?handle=blogList")
-    .then((response) => response.json())
-    .then((data) => {
-      const posts = data.data.views.blogList.content;
+  // The /api/enterspeed proxy always answers with JSON. Anything else means it isn't there,
+  // which is what happens locally when config.js has no key.
+  const isJson = response.headers.get("Content-Type")?.includes("application/json");
+  if (!ENTERSPEED_ENVIRONMENT_API_KEY && !isJson) {
+    throw new Error(
+      "No API key in config.js. Add your environment client API key there to run the site locally."
+    );
+  }
 
-      posts.forEach((post) => {
-        const singlePost = `
-          <a href="/post${post.url}"
-          class="overflow-hidden transition-shadow duration-300 bg-white rounded border hover:text-blue-800 hover:bg-gray-50"
-          data-navigo>
-            <img src="${post.thumbnail}" class="object-cover w-full h-64" alt="${post.title}" />
-            <div class="p-5 ">
-                <p class="mb-3 text-xs font-semibold tracking-wide uppercase">
-                    <span class="transition-colors duration-200 text-blue-gray-900">
-                        ${post.author.name}
-                    </span>
-                    <span class="text-gray-600">
-                        — ${post.date}
-                    </span>
-                </p>
-                <div class="inline-block mb-3 text-2xl font-bold leading-5 transition-colors duration-200">
-                    ${post.title}
-                </div>
-                <p class="mb-2 text-gray-700">${post.excerpt}</p>
-            </div>
-          </a>`;
-        document.getElementById("posts").innerHTML += singlePost;
-      });
-    })
-    .then(() => {
-      router.updatePageLinks();
-      router
-        .on("/post/:postLink", ({ data }) => {
-          renderPostPage(data.postLink);
-        })
-        .resolve();
-    });
+  if (!response.ok) {
+    throw new Error(`Enterspeed responded with ${response.status}`);
+  }
+
+  return response.json();
+};
+
+// A view fetched by handle is returned under views.<handle>.
+export const getByHandle = async (handle) => {
+  const data = await fetchFromEnterspeed({ handle });
+  return data.views[handle];
+};
+
+// A view fetched by URL is returned under route.
+export const getByUrl = async (url) => {
+  const data = await fetchFromEnterspeed({ url });
+  return data.route;
 };
 ```
 
-The first thing we do in the function is to fetch content via our `enterspeed.js` function.
+`fetchFromEnterspeed` sends a `handle` or `url` query parameter to the Delivery API with your API key in the `X-Api-Key` header. When `config.js` has no key, it calls the `/api/enterspeed` proxy instead.
 
-We include the query `?handle=blogList` since we want to map out the blog posts in a nice grid overview.
+The Delivery API returns a view in a different place depending on how you fetch it:
 
-The content is stored in `data.data.views.blogList.content`, which we assign to a const called `posts`.
+- **By handle**, the view is under `views.<handle>`, so the blog list is in `views.blogList`.
+- **By URL**, the view is under `route`.
 
-```javascript title="renderHomePage function -- fetch"
-  fetch("/.netlify/functions/enterspeed?handle=blogList")
-    .then((response) => response.json())
-    .then((data) => {
+`getByHandle` and `getByUrl` return just the view, so the rest of the site doesn't need to know about the response shape.
 
-      const posts = data.data.views.blogList.content;
-```
+## Rendering the pages
 
-Next, we iterate over each of these posts. We create the HTML for the "card" and map the data appropriately. Then we take each card and add it to the `posts` HTML element:
+`app.js` renders the pages and handles routing.
 
-```html title="The posts HTML element"
-<div
-  id="posts"
-  class="grid gap-8 lg:grid-cols-3 sm:max-w-sm sm:mx-auto lg:max-w-full"
-></div>
-```
+### The blog list
 
-```javascript title="renderHomePage function -- mapping posts"
-posts.forEach((post) => {
-  const singlePost = `
-    <a href="/post${post.url}"
-    class="overflow-hidden transition-shadow duration-300 bg-white rounded border hover:text-blue-800 hover:bg-gray-50"
-    data-navigo>
-      <img src="${post.thumbnail}" class="object-cover w-full h-64" alt="${post.title}" />
-      <div class="p-5 ">
-          <p class="mb-3 text-xs font-semibold tracking-wide uppercase">
-              <span class="transition-colors duration-200 text-blue-gray-900">
-                  ${post.author.name}
-              </span>
-              <span class="text-gray-600">
-                  — ${post.date}
-              </span>
-          </p>
-          <div class="inline-block mb-3 text-2xl font-bold leading-5 transition-colors duration-200">
-              ${post.title}
-          </div>
-          <p class="mb-2 text-gray-700">${post.excerpt}</p>
-      </div>
-    </a>`;
-  document.getElementById("posts").innerHTML += singlePost;
-});
-```
+```javascript title="app.js -- renderHomePage"
+const renderHomePage = async () => {
+  const blogList = await getByHandle("blogList");
 
-<Info>
-Notice that we have inserted `data-navigo` in the `a` tag. This is so Navigo attaches a click handler which fires the router's navigate method.
-</Info>
+  const posts = blogList.content.map(
+    (post) => `
+      <a href="#/post${post.url}" class="card">
+        <img src="${post.thumbnail}" alt="${post.title}" />
+        <div class="card-body">
+          <p class="meta">${post.author.name} — ${post.date}</p>
+          <h2>${post.title}</h2>
+          <p>${post.excerpt}</p>
+        </div>
+      </a>`
+  );
 
-Finally, to get Navigo to recognize these links we just created, we call the `updatePageLinks` method. When any of the link which has the `data-navigo` attribute gets clicked, it should call the `renderPostPage` function, which we will create next, and give it the post link as an argument.
-
-```javascript title="renderHomePage function -- updatePageLinks"
-.then(() => {
-  router.updatePageLinks();
-  router
-    .on("/post/:postLink", ({ data }) => {
-      renderPostPage(data.postLink);
-    })
-    .resolve();
-});
-```
-
-Now, before moving on to the `renderPostPage` function, let's remember to initialize our `renderHomepage` function by calling it.
-
-```javascript title="Initializing renderHomePage()"
-renderHomePage();
-```
-
-### Creating the renderPostPage function
-
-```javascript title="renderPostPage function"
-const renderPostPage = (postLink) => {
-  fetch(`/.netlify/functions/enterspeed?url=/${postLink}`)
-    .then((response) => response.json())
-    .then((data) => {
-      const post = data.data.route.content;
-
-      const postPage = `
-            <div class="px-4 py-5 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-lg md:px-24 lg:px-8">
-              <div class="text-center">
-                  <h1
-                      class="max-w-lg mb-6 font-sans text-3xl font-bold leading-none tracking-tight text-gray-900 sm:text-4xl md:mx-auto">
-                      ${post.title}
-                  </h1>
-                  <div>
-                      ${post.author.name} - ${post.date}
-                  </div>
-              </div>
-              <img src="${post.featuredImage}" alt"=${post.title}" class="rounded shadow-lg my-8 mx-auto" />
-              <article id="article" class="text-gray-700 text-lg blogpost">
-              </article>
-              <div class="block mt-4 mb-8 text-lg font-bold text-gray-800 hover:text-blue-800">
-                  <a href="/">👈 Go back</a>
-              </div>
-            </div>`;
-      document.getElementById("main").innerHTML = postPage;
-      document.getElementById("article").innerHTML = post.content;
-    });
+  main.innerHTML = `<div class="posts">${posts.join("")}</div>`;
 };
 ```
 
-Just like before, we fetch the content via our `enterspeed.js` function. We use `url=` instead of `handle=`, since we set the route to `url` in our blog posts schema.
+`renderHomePage` fetches the `blogList` view and maps each post in `content` to a card. The properties are the ones you defined in the `blogPost` schema in step 3. The Delivery API returns referenced views as plain objects, so you read `post.title` directly.
 
-The content here is stored in `data.data.route.content`, which we assign to a const called post.
+Each card links to `#/post` followed by the post's URL, for example `#/post/5-key-web-performance-metrics-to-guide-your-seo`.
 
-We then create the HTML for the "post" and map the data appropriately.
+### A single post
 
-Lastly, we take our `postPage` and add it to our `main` HTML element:
+```javascript title="app.js -- renderPostPage"
+const renderPostPage = async (url) => {
+  const post = await getByUrl(url);
 
-```html title="The main HTML element"
-<div
-  id="main"
-  class="px-4 py-16 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8 lg:py-20"
-></div>
+  main.innerHTML = `
+    <div class="post">
+      <h1>${post.title}</h1>
+      <p class="meta">${post.author.name} — ${post.date}</p>
+      <img src="${post.thumbnail}" alt="${post.title}" />
+      <article>${post.content}</article>
+      <a href="#/" class="back">👈 Go back</a>
+    </div>`;
+};
 ```
 
-...as well as the article itself and add to the article HTML element:
-
-```html title="The article HTML element"
-<article id="article" class="text-gray-700 text-lg blogpost"></article>
-```
-
-Now when navigating to one of the blog posts, we will have a nice, simple article page.
+`renderPostPage` fetches the post by its URL. Since both pages read the same `blogPost` view, the post page uses the same properties as the cards.
 
 ![Demo website blog post example](/images/docs/examples/vanilla-js-website-blogpost.png)
 
-The finished results should look something like this:
+### Routing
 
-```html title="The complete index.html"
+```javascript title="app.js -- routing"
+const router = async () => {
+  const path = location.hash.slice(1) || "/";
+
+  try {
+    if (path.startsWith("/post/")) {
+      await renderPostPage(path.slice("/post".length));
+    } else {
+      await renderHomePage();
+    }
+    window.scrollTo(0, 0);
+  } catch (error) {
+    showError(error);
+  }
+};
+
+window.addEventListener("hashchange", router);
+router();
+```
+
+The site uses hash routes: `#/` shows the blog list and `#/post/<url>` shows a single post. The router reads the path after the `#`. For a post, it strips `/post` and passes the rest, such as `/5-key-web-performance-metrics-to-guide-your-seo`, to `renderPostPage`.
+
+The router runs when the page loads and again on every `hashchange` event. Because the route lives after the `#`, refreshing, the back button and direct links work on any static host without server rewrite rules.
+
+If a fetch fails, `showError` shows the error message on the page instead of the content.
+
+### The HTML
+
+`index.html` is only a shell. It loads `styles.css` and `app.js` as an ES module, and `app.js` renders the pages into the `main` element:
+
+```html title="index.html"
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vanilla JS demo</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/navigo/8.11.1/navigo.min.js"
-      referrerpolicy="no-referrer"
-    ></script>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css"
-      referrerpolicy="no-referrer"
-    />
-    <style>
-      article p {
-        padding-bottom: 24px;
-      }
-    </style>
-    <script>
-      const router = new Navigo("/");
-
-      const renderPostPage = (postLink) => {
-        fetch(`/.netlify/functions/enterspeed?url=/${postLink}`)
-          .then((response) => response.json())
-          .then((data) => {
-            const post = data.data.route.content;
-
-            const postPage = `
-            <div class="px-4 py-5 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-lg md:px-24 lg:px-8">
-              <div class="text-center">
-                  <h1
-                      class="max-w-lg mb-6 font-sans text-3xl font-bold leading-none tracking-tight text-gray-900 sm:text-4xl md:mx-auto">
-                      ${post.title}
-                  </h1>
-                  <div>
-                      ${post.author.name} - ${post.date}
-                  </div>
-              </div>
-              <img src="${post.featuredImage}" alt"=${post.title}" class="rounded shadow-lg my-8 mx-auto" />
-              <article id="article" class="text-gray-700 text-lg blogpost">
-              </article>
-              <div class="block mt-4 mb-8 text-lg font-bold text-gray-800 hover:text-blue-800">
-                  <a href="/">👈 Go back</a>
-              </div>
-            </div>`;
-            document.getElementById("main").innerHTML = postPage;
-            document.getElementById("article").innerHTML = post.content;
-          });
-      };
-
-      const renderHomePage = () => {
-        fetch("/.netlify/functions/enterspeed?handle=blogList")
-          .then((response) => response.json())
-          .then((data) => {
-            const posts = data.data.views.blogList.content;
-
-            posts.forEach((post) => {
-              const singlePost = `
-              <a href="/post${post.url}"
-              class="overflow-hidden transition-shadow duration-300 bg-white rounded border hover:text-blue-800 hover:bg-gray-50"
-              data-navigo>
-                <img src="${post.thumbnail}" class="object-cover w-full h-64" alt="${post.title}" />
-                <div class="p-5 ">
-                    <p class="mb-3 text-xs font-semibold tracking-wide uppercase">
-                        <span class="transition-colors duration-200 text-blue-gray-900">
-                            ${post.author.name}
-                        </span>
-                        <span class="text-gray-600">
-                            — ${post.date}
-                        </span>
-                    </p>
-                    <div class="inline-block mb-3 text-2xl font-bold leading-5 transition-colors duration-200">
-                        ${post.title}
-                    </div>
-                    <p class="mb-2 text-gray-700">${post.excerpt}</p>
-                </div>
-              </a>`;
-              document.getElementById("posts").innerHTML += singlePost;
-            });
-          })
-          .then(() => {
-            router.updatePageLinks();
-            router
-              .on("/post/:postLink", ({ data }) => {
-                renderPostPage(data.postLink);
-              })
-              .resolve();
-          });
-      };
-
-      renderHomePage();
-    </script>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
   </head>
 
   <body>
-    <div
-      class="px-4 py-5 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8"
-    >
-      <div class="ml-2 text-xl font-bold tracking-wide text-gray-800 uppercase">
-        <a href="/">Enterspeed ♥ Vanilla JS</a>
+    <header>
+      <div class="container">
+        <a href="#/">Enterspeed ♥ Vanilla JS</a>
       </div>
+    </header>
+
+    <div class="content">
+      <main id="main" class="container"></main>
     </div>
 
-    <div class="bg-gray-200">
-      <div
-        id="main"
-        class="px-4 py-16 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8 lg:py-20"
-      >
-        <div
-          id="posts"
-          class="grid gap-8 lg:grid-cols-3 sm:max-w-sm sm:mx-auto lg:max-w-full"
-        ></div>
-      </div>
-    </div>
-
-    <div
-      class="text-center px-t py-8 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8"
-    >
+    <footer class="container">
       Demo by
-      <a
-        target="_blank"
-        rel="noreferrer noopener"
-        href="https://enterspeed.com"
-        class="hover:text-blue-800"
-      >
-        Enterspeed
-      </a>
-    </div>
+      <a href="https://enterspeed.com" target="_blank" rel="noreferrer noopener">Enterspeed</a>
+    </footer>
   </body>
 </html>
 ```
+
+## Deploying the site
+
+When the site is online, the API key must stay on the server. The demo includes a serverless proxy, `api/enterspeed.js`, for this. The browser calls `/api/enterspeed?handle=...` or `/api/enterspeed?url=...`, and the proxy adds the key before it calls Enterspeed:
+
+```javascript title="api/enterspeed.js"
+const ENTERSPEED_DELIVERY_API_URL = "https://delivery.enterspeed.com/v2";
+
+export async function GET(request) {
+  const apiKey = process.env.ENTERSPEED_API_KEY;
+  if (!apiKey) {
+    return Response.json(
+      { error: "ENTERSPEED_API_KEY is not set" },
+      { status: 500 }
+    );
+  }
+
+  // Only pass on the parameters the site uses.
+  const { searchParams } = new URL(request.url);
+  const params = new URLSearchParams();
+  for (const name of ["handle", "url"]) {
+    if (searchParams.has(name)) params.set(name, searchParams.get(name));
+  }
+  if ([...params].length === 0) {
+    return Response.json(
+      { error: "Pass a handle or a url" },
+      { status: 400 }
+    );
+  }
+
+  const response = await fetch(`${ENTERSPEED_DELIVERY_API_URL}?${params}`, {
+    headers: { "X-Api-Key": apiKey },
+  });
+
+  return new Response(await response.text(), {
+    status: response.status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+```
+
+The proxy reads the key from the `ENTERSPEED_API_KEY` environment variable and only passes on the `handle` and `url` parameters, so visitors can't use it to make other calls with your key.
+
+### Deploying to Vercel
+
+[Vercel](https://vercel.com/) runs files in the `api` folder as functions without any configuration. To deploy the demo:
+
+1. Push the demo to your own Git repository. Make sure `config.js` has an empty `ENTERSPEED_ENVIRONMENT_API_KEY`.
+2. In Vercel, click **Add New** > **Project** and import the repository. If the demo is in a subfolder, set **Root Directory** to that folder, for example `vanilla-js`.
+3. Under **Environment Variables**, add `ENTERSPEED_API_KEY` with your environment client API key as its value.
+4. Click **Deploy**.
+
+With no key in `config.js`, the site calls `/api/enterspeed`, and the key never reaches the browser. See the result in the [live demo](https://enterspeed-demos-vanilla-js.vercel.app/).
+
+<Tip>
+`api/enterspeed.js` is a standard Web `Request` → `Response` handler. To deploy to another host, run the same handler from the folder that host uses for serverless functions, and set `ENTERSPEED_API_KEY` in its environment variables.
+</Tip>
+
+## Next steps
+
+You now have a working site that fetches its content from Enterspeed. To learn more:
+
+- Read about [routing](/enterspeed/key-concepts/routing) by URL, handle and ID
+- Explore the [Delivery API reference](/api-reference/delivery)
+- Try the [multilevel navigation tutorial](/enterspeed/tutorials/multilevel-navigation/1-getting-started)

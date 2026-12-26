@@ -1,14 +1,23 @@
 ---
 title: 2. Ingesting data
+description: Send the demo blog and its posts to the Enterspeed Ingest API.
 ---
 
 # Ingesting data into Enterspeed
 
-Now it's time to ingest dummy data into Enterspeed. This is done via the [Enterspeed Ingest API](/api-reference/ingest). We have created a [Postman collection](https://github.com/enterspeedhq/enterspeed-demos/blob/master/vanilla-js/DEMO-DATA/blog.postman_collection.json), so you can easily import it to Postman.
+Now it's time to ingest demo data into Enterspeed with the [Enterspeed Ingest API](/api-reference/ingest). The demo data is a blog collection and six blog posts.
 
-If you prefer to do it manually, or if you're using another application, you can copy the cURL requests below.
+## Using Postman
 
-Start by ingesting what will be your blog collection page. Remember to replace the value of `X-Api-Key` with your Data Source API key.
+Import the [Postman collection](https://github.com/enterspeedhq/enterspeed-demos/blob/master/vanilla-js/DEMO-DATA/blog.postman_collection.json) into Postman. On each request's **Authorization** tab, replace `[INSERT-YOUR-OWN-API-KEY]` with your data source API key from step 1.
+
+Send **Blog collection** first, then each request in the **Blog posts** folder.
+
+## Using cURL
+
+If you prefer to ingest the data manually, or you use another tool, copy the cURL requests below. Replace the value of `X-Api-Key` with your data source API key.
+
+Start by ingesting the blog collection page.
 
 ```shell title="Blog collection"
 curl --location --request POST 'https://api.enterspeed.com/ingest/v2/1' \
@@ -21,16 +30,16 @@ curl --location --request POST 'https://api.enterspeed.com/ingest/v2/1' \
 ```
 
 <Info>
-The **originId** is the value provided after `v2` in the URL, in the example below it's `1`.
+The **originId** is the value after `v2` in the URL. In the example above, it's `1`.
 
-The **originId** must be unique, or else it will override the entity that has the **originId**.
+The **originId** must be unique. If you reuse one, you overwrite the source entity that already has it.
 
 Example: `https://api.enterspeed.com/ingest/v2/THE-ORIGIN-ID-GOES-HERE`
 
-_You can read more about our [Delivery API here](/api-reference/delivery)._
+_Read more in the [Ingest API reference](/api-reference/ingest)._
 </Info>
 
-Next, it's time to ingest the individual blog posts. Remember to change the **originId** if you ingest multiple. Notice that the `originParentId` refers to the _Blog collection_ we ingested above.
+Next, ingest the individual blog posts. Give each post its own **originId**. Notice that `originParentId` refers to the blog collection you ingested above.
 
 ```shell title="Blog post #1"
 curl --location --request POST 'https://api.enterspeed.com/ingest/v2/2' \
@@ -53,4 +62,6 @@ curl --location --request POST 'https://api.enterspeed.com/ingest/v2/2' \
 }'
 ```
 
-Once this is done, it's time to begin designing your APIs via our schema designer.
+The Postman collection has five more posts with originIds `3` to `7`.
+
+Once your data is in, you can see it under **Source entities**. Next, you design your APIs with schemas.
