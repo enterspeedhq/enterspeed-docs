@@ -60,11 +60,11 @@ The default limits are:
 
 #### Required function calls
 
-After the `lookup` function it's required to call `toPromise` to excecute the query and return a [promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise).
+After the `lookup` function it's required to call `toPromise` to execute the query and return a [promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise).
 
 <Accordion title="toPromise">
 
-Using the toPromise function excecutes the query and return a promise you must resolve.
+Using the toPromise function executes the query and returns a promise you must resolve.
 
 ```js title="look toPromise"
 const newsArticles: await context
@@ -290,7 +290,7 @@ contentTeaser: context
 
 <Accordion title="children">
 
-The children function creates a reference to all the children of the current source entity. It's basicly a shortcut for `.filter("originParentId eq '{input.properties.originId}'")`.
+The children function creates a reference to all the children of the current source entity. It's basically a shortcut for `.filter("originParentId eq '{input.properties.originId}'")`.
 
 ```js title="reference by children"
 childPages: context.reference("page").children()
@@ -340,7 +340,7 @@ The default limits are:
 
 <Accordion title="parent">
 
-The parent function creates a reference to the parent of the current source entity. It's basicly a shortcut for `.filter("originId eq '{input.properties.originParentId}'")`.
+The parent function creates a reference to the parent of the current source entity. It's basically a shortcut for `.filter("originId eq '{input.properties.originParentId}'")`.
 
 ```js title="reference by parent"
 parentPage: context
