@@ -14,7 +14,7 @@ It's possible to configure multiple Shopify destinations if you need to push dat
 
 The jobs are executed in bulk requests to avoid hitting API rate limits in Shopify. This means a new bulk job of up to 1.000 jobs is started every minute unless another bulk job on the same shop connection is still active. If another bulk job is active, the integration will wait another minute and try again.
 
-The model you map in the Enterspeed schema looks to some degree like Shopifys product model, however what you map is a unified model containing both product, variant and translation data for a product making it easy to map out the full product in one go.
+The model you map in the Enterspeed schema looks to some degree like Shopify's product model, however what you map is a unified model containing both product, variant and translation data for a product making it easy to map out the full product in one go.
 
 ## Requirements
 
