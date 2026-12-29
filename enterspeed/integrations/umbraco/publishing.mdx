@@ -10,7 +10,7 @@ When the editor publishes a node the cache refreshed event is triggered and the 
 2. The newly added job is requested to be processed immediately.
 3. The published content from Umbraco is fetched from the cache.
 4. Each property on the IPublishedContent is converted to an IEnterspeedProperty with an IEnterspeedPropertyValueConverter.
-5. A UmbracoContentEntity is created.
+5. An UmbracoContentEntity is created.
 6. The content entity is sent to the Enterspeed Ingest API.
 7. If the response is successful nothing happens, if it is not:
    1. The EnterspeedJob is re-inserted in the database as failed.
