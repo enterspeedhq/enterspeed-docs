@@ -99,13 +99,17 @@ Every tool takes a tenant and an environment — neither is inferred from your c
 |---|---|
 | `speedtrain_list_subscriptions` | The environment's subscriptions: what runs a configuration automatically as documents are ingested, and whether each output waits for a person. |
 | `speedtrain_get_subscription` | One subscription. |
-| `speedtrain_create_subscription` | Create a subscription for a published configuration. |
-| `speedtrain_update_subscription` | Change a subscription's status, approval mode, retry or input. |
+| `speedtrain_create_subscription` | Create a subscription for a published configuration. Optionally retry once when the quality gate rejects an output, or when the model's answer is not valid JSON. |
+| `speedtrain_update_subscription` | Change a subscription's status, approval mode, retry settings or input. |
 | `speedtrain_delete_subscription` | Delete it. Existing sessions and items stay reviewable. |
 
 <Info>
   A subscription processes only documents ingested after it exists. Activating a new version of a configuration moves its active subscriptions onto that version. Changing a subscription's variant options or input supersedes every item awaiting review. [What runs again after a change](/speedtrain/key-concepts/what-runs-again)
 </Info>
+
+<Note>
+  The retry for an answer that is not valid JSON is off by default. When on, an item whose model answer is not valid JSON is generated once more before it fails. Each retry is a paid model call. It never applies to an attempt you start yourself or to test runs. `speedtrain_get_subscription` reports the limit only when the retry is on.
+</Note>
 
 <Warning>
   A subscription that is active with auto-approve set to **Always** publishes every output with no person involved, and the quality gate cannot stop it. An agent says so and waits for you to agree first.
