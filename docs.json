@@ -208,6 +208,7 @@
                   "enterspeed/integrations/elastic-app-search",
                   "enterspeed/integrations/elasticsearch",
                   "enterspeed/integrations/ingest",
+                  "enterspeed/integrations/n8n-destination",
                   "enterspeed/integrations/relewise",
                   "enterspeed/integrations/servicebus",
                   "enterspeed/integrations/shopify",
